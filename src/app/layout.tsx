@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { AppShell } from "@/components/layout/AppShell";
 import "./globals.css";
 
@@ -71,6 +72,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
+      <head>
+        <link
+          rel="preload"
+          href="/models/helmet.glb"
+          as="fetch"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className={`${display.variable} ${body.variable} antialiased`}>
         <a
           href="#main-content"
@@ -79,6 +88,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <AppShell>{children}</AppShell>
+        <SpeedInsights />
       </body>
     </html>
   );

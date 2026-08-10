@@ -4,7 +4,6 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import {
   Center,
   ContactShadows,
-  Environment,
   Float,
   OrbitControls,
   useGLTF,
@@ -40,7 +39,7 @@ function HeroModel({
   interacting: boolean;
 }) {
   const root = useRef<Group>(null);
-  const { scene } = useGLTF(HERO_MODEL);
+  const { scene } = useGLTF(HERO_MODEL, true);
   const clone = useMemo(() => scene.clone(true), [scene]);
 
   useFrame((state) => {
@@ -110,27 +109,25 @@ function Scene() {
     <>
       <color attach="background" args={["#ddd8d0"]} />
       <fog attach="fog" args={["#ddd8d0", 8, 16]} />
-      <ambientLight intensity={0.4} color="#a8b0be" />
+      <ambientLight intensity={0.55} color="#a8b0be" />
       <directionalLight
-        castShadow={!reducedMotion}
         position={[4.2, 5.2, 2.4]}
-        intensity={1.15}
+        intensity={1.35}
         color="#fff4ea"
-        shadow-mapSize={[512, 512]}
       />
-      <directionalLight position={[-3.8, 1.8, -1.5]} intensity={0.32} color="#8aa0bc" />
+      <directionalLight position={[-3.8, 1.8, -1.5]} intensity={0.45} color="#8aa0bc" />
+      <hemisphereLight intensity={0.35} color="#ebe6de" groundColor="#2a2723" />
       <PulseLight reducedMotion={reducedMotion} position={[-2.2, 3.6, 3.2]} />
       <Suspense fallback={null}>
         <HeroModel reducedMotion={reducedMotion} interacting={interacting} />
-        {!reducedMotion ? <DriftParticles reducedMotion={reducedMotion} count={64} /> : null}
-        <Environment preset="apartment" frames={1} environmentIntensity={0.42} />
+        {!reducedMotion ? <DriftParticles reducedMotion={reducedMotion} count={36} /> : null}
         <ContactShadows
           position={[0, -1.25, 0]}
-          opacity={0.32}
+          opacity={0.28}
           scale={11}
-          blur={2.6}
+          blur={2.4}
           far={4}
-          resolution={256}
+          resolution={128}
           frames={1}
           color="#2a2520"
         />
@@ -145,12 +142,13 @@ export function HeroCanvas() {
     <div className="absolute inset-0 cursor-grab active:cursor-grabbing">
       <Canvas
         camera={{ position: [3.4, 1.45, 4.6], fov: 38 }}
-        dpr={[1, 1.35]}
+        dpr={[1, 1.25]}
         gl={{
           antialias: true,
           alpha: true,
           powerPreference: "high-performance",
           stencil: false,
+          depth: true,
         }}
         performance={{ min: 0.5 }}
       >
@@ -160,4 +158,4 @@ export function HeroCanvas() {
   );
 }
 
-useGLTF.preload(HERO_MODEL);
+useGLTF.preload(HERO_MODEL, true);

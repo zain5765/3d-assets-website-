@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useEffect } from "react";
 
 const ProductViewer = dynamic(
   () =>
@@ -28,5 +29,10 @@ export function ProductViewerMount({
   modelPath,
   className,
 }: ProductViewerMountProps) {
+  useEffect(() => {
+    // Start downloading the GLB while the Three.js chunk is still loading.
+    void fetch(modelPath, { priority: "high" } as RequestInit).catch(() => {});
+  }, [modelPath]);
+
   return <ProductViewer modelPath={modelPath} className={className} />;
 }

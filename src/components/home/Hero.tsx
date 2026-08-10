@@ -19,6 +19,13 @@ const HeroCanvas = dynamic(
   },
 );
 
+// Kick off hero model download as soon as this module evaluates (before Canvas mounts).
+if (typeof window !== "undefined") {
+  void fetch("/models/helmet.glb", { priority: "high" } as RequestInit).catch(
+    () => {},
+  );
+}
+
 export function Hero() {
   const reduceMotion = useReducedMotion();
 

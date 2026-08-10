@@ -3,7 +3,6 @@
 import {
   Center,
   ContactShadows,
-  Environment,
   Float,
   OrbitControls,
   useGLTF,
@@ -35,7 +34,7 @@ function LoadedModel({
   reducedMotion: boolean;
   interacting: boolean;
 }) {
-  const { scene } = useGLTF(modelPath);
+  const { scene } = useGLTF(modelPath, true);
   const clone = useMemo(() => scene.clone(true), [scene]);
   const entrance = useRef<Group>(null);
   const progress = useRef(0);
@@ -150,9 +149,10 @@ function Scene({
     <>
       <color attach="background" args={["#e2ddd5"]} />
       <fog attach="fog" args={["#e2ddd5", 6.5, 14]} />
-      <ambientLight intensity={0.44} />
-      <directionalLight position={[3.2, 4.2, 2]} intensity={1.2} color="#fff4ea" />
-      <directionalLight position={[-2.4, 1.2, -2]} intensity={0.38} color="#8aa0bc" />
+      <ambientLight intensity={0.58} />
+      <directionalLight position={[3.2, 4.2, 2]} intensity={1.35} color="#fff4ea" />
+      <directionalLight position={[-2.4, 1.2, -2]} intensity={0.45} color="#8aa0bc" />
+      <hemisphereLight intensity={0.32} color="#ebe6de" groundColor="#2a2723" />
       <PulseLight reducedMotion={reducedMotion} position={[0.4, 3.6, 2]} />
       <Suspense fallback={<FallbackMesh />}>
         <LoadedModel
@@ -161,16 +161,15 @@ function Scene({
           interacting={interacting}
         />
         {!reducedMotion ? (
-          <DriftParticles reducedMotion={reducedMotion} count={42} />
+          <DriftParticles reducedMotion={reducedMotion} count={24} />
         ) : null}
-        <Environment preset="apartment" frames={1} environmentIntensity={0.45} />
         <ContactShadows
           position={[0, -1.15, 0]}
-          opacity={0.32}
+          opacity={0.28}
           scale={10}
-          blur={2.5}
+          blur={2.4}
           far={4}
-          resolution={256}
+          resolution={128}
           frames={1}
           color="#2a2520"
         />
@@ -205,7 +204,7 @@ export function ProductViewer({ modelPath, className }: ProductViewerProps) {
     >
       <Canvas
         camera={{ position: [2.2, 1.4, 2.6], fov: 40 }}
-        dpr={[1, 1.35]}
+        dpr={[1, 1.25]}
         gl={{
           antialias: true,
           powerPreference: "high-performance",
@@ -219,6 +218,5 @@ export function ProductViewer({ modelPath, className }: ProductViewerProps) {
   );
 }
 
-useGLTF.preload("/models/helmet.glb");
-useGLTF.preload("/models/fox.glb");
-useGLTF.preload("/models/duck.glb");
+// Only preload the heavy hero model globally; product pages preload their own path.
+useGLTF.preload("/models/helmet.glb", true);
