@@ -94,7 +94,7 @@ export function SiteHeader() {
           >
             <ShoppingBag size={20} strokeWidth={1.6} aria-hidden />
             {itemCount > 0 ? (
-              <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center bg-bronze px-1 text-[10px] font-medium text-surface">
+              <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center bg-bronze px-1 text-[10px] font-medium text-void">
                 {itemCount > 99 ? "99+" : itemCount}
               </span>
             ) : null}

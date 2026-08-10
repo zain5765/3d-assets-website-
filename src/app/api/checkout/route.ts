@@ -59,6 +59,7 @@ export async function POST(request: Request) {
     metadata: {
       productIds: lines.map((line) => line.productId).join(","),
       slugs: lines.map((line) => line.slug).join(","),
+      quantities: lines.map((line) => String(line.quantity)).join(","),
     },
   });
 

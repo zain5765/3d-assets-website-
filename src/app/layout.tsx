@@ -70,11 +70,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <body className={`${display.variable} ${body.variable} antialiased`}>
         <a
           href="#main-content"
-          className="absolute left-4 top-4 z-[100] -translate-y-[150%] bg-bronze px-4 py-2 text-sm font-medium text-surface transition-transform focus:translate-y-0"
+          className="absolute left-4 top-4 z-[100] -translate-y-[150%] bg-bronze px-4 py-2 text-sm font-medium text-void transition-transform focus:translate-y-0"
         >
           Skip to content
         </a>

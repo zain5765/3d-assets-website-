@@ -116,7 +116,7 @@ export default function CheckoutSuccessPage() {
                 </div>
                 <a
                   href={downloadHref(line.slug)}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 bg-bronze px-5 text-sm font-medium text-surface transition-colors hover:bg-bronze-soft"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 bg-bronze px-5 text-sm font-medium text-void transition-colors hover:bg-bronze-soft"
                 >
                   <Download size={16} aria-hidden />
                   Download

@@ -16,7 +16,7 @@ export function NewReleases({ products }: NewReleasesProps) {
       description="Recently authored assets with LODs, map sets, and source files ready for your next milestone."
       products={products}
       linkLabel="View latest"
-      className="bg-elevated"
+      className="bg-void"
       columns="4"
     />
   );

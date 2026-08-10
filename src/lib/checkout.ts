@@ -76,8 +76,9 @@ export function verifyDemoPurchaseToken(token: string) {
     };
 
     if (!data.exp || data.exp < Date.now()) return null;
+    if (!Array.isArray(data.lines) || data.lines.length === 0) return null;
 
-    return data.lines
+    const lines = data.lines
       .map((line) => {
         const product = getProductBySlug(line.slug);
         if (!product) return null;
@@ -91,6 +92,9 @@ export function verifyDemoPurchaseToken(token: string) {
         } satisfies PurchaseLine;
       })
       .filter((line): line is PurchaseLine => Boolean(line));
+
+    // Token was valid but no catalog products remain — treat as invalid
+    return lines.length > 0 ? lines : null;
   } catch {
     return null;
   }

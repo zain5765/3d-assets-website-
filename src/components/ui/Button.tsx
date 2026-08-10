@@ -12,11 +12,11 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    "bg-bronze text-surface hover:bg-bronze-soft focus-visible:outline-bronze",
+    "bg-bronze text-void hover:bg-bronze-soft focus-visible:outline-bronze",
   secondary:
-    "bg-void text-surface hover:bg-fog-soft focus-visible:outline-void",
+    "bg-elevated text-fog border border-line hover:border-line-strong hover:bg-[#1f2430] focus-visible:outline-fog",
   ghost:
-    "bg-transparent text-fog-soft border border-line hover:border-line-strong hover:text-fog hover:bg-elevated/70 focus-visible:outline-fog",
+    "bg-transparent text-fog-soft border border-line hover:border-line-strong hover:text-fog focus-visible:outline-fog",
 };
 
 export function Button({

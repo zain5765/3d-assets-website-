@@ -147,7 +147,7 @@ export function ShopClient() {
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                className="mt-4 w-full bg-bronze py-3 text-sm font-medium text-surface"
+                className="mt-4 w-full bg-bronze py-3 text-sm font-medium text-void"
               >
                 Show {results.length} results
               </button>
