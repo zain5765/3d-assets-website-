@@ -51,6 +51,7 @@ export interface Product {
   isNew: boolean;
   accent: string;
   viewerTint: string;
+  modelPath: string;
 }
 
 export interface ShopFilters {

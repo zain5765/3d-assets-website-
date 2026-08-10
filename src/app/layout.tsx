@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Figtree } from "next/font/google";
-import { SiteFooter } from "@/components/layout/SiteFooter";
-import { SiteHeader } from "@/components/layout/SiteHeader";
+import { AppShell } from "@/components/layout/AppShell";
 import "./globals.css";
 
 const display = Bricolage_Grotesque({
@@ -71,22 +70,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <body className={`${display.variable} ${body.variable} antialiased`}>
         <a
           href="#main-content"
-          className="absolute left-4 top-4 z-[100] -translate-y-[150%] bg-bronze px-4 py-2 text-sm font-medium text-void transition-transform focus:translate-y-0"
+          className="absolute left-4 top-4 z-[100] -translate-y-[150%] bg-bronze px-4 py-2 text-sm font-medium text-surface transition-transform focus:translate-y-0"
         >
           Skip to content
         </a>
-        <div className="relative min-h-screen overflow-x-hidden bg-canvas">
-          <div className="noise-veil pointer-events-none absolute inset-0 z-50" aria-hidden />
-          <SiteHeader />
-          <main id="main-content" className="page-shell outline-none" tabIndex={-1}>
-            {children}
-          </main>
-          <SiteFooter />
-        </div>
+        <AppShell>{children}</AppShell>
       </body>
     </html>
   );

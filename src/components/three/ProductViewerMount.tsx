@@ -9,26 +9,24 @@ const ProductViewer = dynamic(
     ssr: false,
     loading: () => (
       <div
-        className="flex aspect-square w-full items-center justify-center border border-line bg-surface"
+        className="relative flex h-full min-h-[280px] w-full items-center justify-center bg-surface"
         aria-busy="true"
       >
         <div className="skeleton absolute inset-0" />
-        <span className="relative z-10 text-sm text-muted">Loading preview…</span>
+        <span className="relative z-10 text-sm text-muted">Loading 3D model…</span>
       </div>
     ),
   },
 );
 
 interface ProductViewerMountProps {
-  accent: string;
-  tint: string;
+  modelPath: string;
   className?: string;
 }
 
 export function ProductViewerMount({
-  accent,
-  tint,
+  modelPath,
   className,
 }: ProductViewerMountProps) {
-  return <ProductViewer accent={accent} tint={tint} className={className} />;
+  return <ProductViewer modelPath={modelPath} className={className} />;
 }

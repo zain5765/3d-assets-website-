@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Check, ShoppingBag, Zap } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
 import type { Product } from "@/types/product";
 
@@ -11,16 +12,19 @@ interface ProductPurchaseProps {
 }
 
 export function ProductPurchase({ product }: ProductPurchaseProps) {
+  const { addItem } = useCart();
   const [cartState, setCartState] = useState<"idle" | "added">("idle");
   const [buyState, setBuyState] = useState<"idle" | "started">("idle");
   const reduceMotion = useReducedMotion();
 
   const addToCart = () => {
+    addItem(product, { open: true });
     setCartState("added");
     window.setTimeout(() => setCartState("idle"), 2000);
   };
 
   const buyNow = () => {
+    addItem(product, { open: true });
     setBuyState("started");
     window.setTimeout(() => setBuyState("idle"), 2000);
   };
@@ -51,7 +55,7 @@ export function ProductPurchase({ product }: ProductPurchaseProps) {
           {buyState === "started" ? (
             <>
               <Check size={16} aria-hidden />
-              Ready for checkout
+              In cart
             </>
           ) : (
             <>
@@ -73,7 +77,7 @@ export function ProductPurchase({ product }: ProductPurchaseProps) {
             role="status"
           >
             {buyState === "started"
-              ? `${product.name} queued for checkout.`
+              ? `${product.name} added — review your cart to continue.`
               : `${product.name} added to cart.`}
           </motion.p>
         ) : (

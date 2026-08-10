@@ -1,57 +1,189 @@
 "use client";
 
-import { Canvas } from "@react-three/fiber";
-import { ContactShadows, Environment, OrbitControls } from "@react-three/drei";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import {
+  Center,
+  ContactShadows,
+  Environment,
+  Float,
+  OrbitControls,
+  useGLTF,
+} from "@react-three/drei";
+import { Canvas, useFrame } from "@react-three/fiber";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import type { Group } from "three";
 import * as THREE from "three";
+import {
+  DriftParticles,
+  IdleFloatModel,
+  OrbitingAccents,
+  OrbitRings,
+  PulseLight,
+} from "@/components/three/SceneAtmosphere";
+import { cn } from "@/lib/utils";
 
 interface ProductViewerProps {
-  accent: string;
-  tint: string;
+  modelPath: string;
   className?: string;
 }
 
-function PreviewMesh({ accent, tint }: { accent: string; tint: string }) {
-  const materials = useMemo(
-    () => ({
-      base: new THREE.MeshStandardMaterial({
-        color: "#2a303c",
-        metalness: 0.72,
-        roughness: 0.22,
-      }),
-      accent: new THREE.MeshStandardMaterial({
-        color: accent,
-        metalness: 0.52,
-        roughness: 0.28,
-      }),
-      tint: new THREE.MeshStandardMaterial({
-        color: tint,
-        metalness: 0.32,
-        roughness: 0.4,
-      }),
-    }),
-    [accent, tint],
-  );
+function LoadedModel({
+  modelPath,
+  reducedMotion,
+  interacting,
+}: {
+  modelPath: string;
+  reducedMotion: boolean;
+  interacting: boolean;
+}) {
+  const { scene } = useGLTF(modelPath);
+  const clone = useMemo(() => scene.clone(true), [scene]);
+  const entrance = useRef<Group>(null);
+  const progress = useRef(0);
+
+  useEffect(() => {
+    progress.current = 0;
+  }, [modelPath]);
+
+  useFrame((_, delta) => {
+    if (!entrance.current || reducedMotion) {
+      if (entrance.current) entrance.current.scale.setScalar(1);
+      return;
+    }
+    progress.current = Math.min(1, progress.current + delta * 1.4);
+    const eased = 1 - Math.pow(1 - progress.current, 3);
+    entrance.current.scale.setScalar(0.86 + eased * 0.14);
+    entrance.current.rotation.y = (1 - eased) * 0.45;
+  });
 
   return (
-    <group>
-      <mesh castShadow material={materials.base}>
-        <dodecahedronGeometry args={[1.05, 0]} />
-      </mesh>
-      <mesh castShadow material={materials.accent} position={[0, 0, 1.05]} scale={0.28}>
-        <boxGeometry args={[1, 1, 1]} />
-      </mesh>
-      <mesh castShadow material={materials.tint} position={[0.85, 0.55, -0.35]} scale={0.35}>
-        <sphereGeometry args={[1, 24, 24]} />
-      </mesh>
-      <mesh material={materials.accent} rotation={[Math.PI / 2, 0, 0]} position={[0, -0.05, 0]}>
-        <torusGeometry args={[1.45, 0.02, 10, 48]} />
-      </mesh>
+    <group ref={entrance}>
+      <IdleFloatModel reducedMotion={reducedMotion} interacting={interacting}>
+        <Float
+          speed={reducedMotion || interacting ? 0 : 1.1}
+          rotationIntensity={reducedMotion || interacting ? 0 : 0.1}
+          floatIntensity={reducedMotion || interacting ? 0 : 0.18}
+        >
+          <Center>
+            <primitive object={clone} />
+          </Center>
+          <OrbitRings
+            reducedMotion={reducedMotion}
+            interacting={interacting}
+            radius={1.45}
+          />
+        </Float>
+      </IdleFloatModel>
+      {!reducedMotion ? (
+        <OrbitingAccents
+          reducedMotion={reducedMotion}
+          interacting={interacting}
+        />
+      ) : null}
     </group>
   );
 }
 
-export function ProductViewer({ accent, tint, className }: ProductViewerProps) {
+function FallbackMesh() {
+  const mesh = useRef<THREE.Mesh>(null);
+  useFrame((_, delta) => {
+    if (!mesh.current) return;
+    mesh.current.rotation.y += delta * 0.6;
+    mesh.current.rotation.x += delta * 0.2;
+  });
+
+  return (
+    <mesh ref={mesh}>
+      <icosahedronGeometry args={[0.9, 0]} />
+      <meshStandardMaterial color="#2a303c" metalness={0.6} roughness={0.3} />
+    </mesh>
+  );
+}
+
+function InteractiveControls({
+  reducedMotion,
+  onInteractChange,
+}: {
+  reducedMotion: boolean;
+  onInteractChange: (value: boolean) => void;
+}) {
+  const [interacting, setInteracting] = useState(false);
+
+  return (
+    <OrbitControls
+      makeDefault
+      enablePan
+      enableRotate
+      enableZoom
+      enableDamping
+      dampingFactor={0.08}
+      rotateSpeed={0.85}
+      panSpeed={0.9}
+      zoomSpeed={0.85}
+      minDistance={1.4}
+      maxDistance={6}
+      minPolarAngle={0.2}
+      maxPolarAngle={Math.PI - 0.2}
+      autoRotate={!reducedMotion && !interacting}
+      autoRotateSpeed={0.45}
+      onStart={() => {
+        setInteracting(true);
+        onInteractChange(true);
+      }}
+      onEnd={() => {
+        setInteracting(false);
+        onInteractChange(false);
+      }}
+    />
+  );
+}
+
+function Scene({
+  modelPath,
+  reducedMotion,
+}: {
+  modelPath: string;
+  reducedMotion: boolean;
+}) {
+  const [interacting, setInteracting] = useState(false);
+
+  return (
+    <>
+      <color attach="background" args={["#e2ddd5"]} />
+      <fog attach="fog" args={["#e2ddd5", 6.5, 14]} />
+      <ambientLight intensity={0.44} />
+      <directionalLight position={[3.2, 4.2, 2]} intensity={1.2} color="#fff4ea" />
+      <directionalLight position={[-2.4, 1.2, -2]} intensity={0.38} color="#8aa0bc" />
+      <PulseLight reducedMotion={reducedMotion} position={[0.4, 3.6, 2]} />
+      <Suspense fallback={<FallbackMesh />}>
+        <LoadedModel
+          modelPath={modelPath}
+          reducedMotion={reducedMotion}
+          interacting={interacting}
+        />
+        {!reducedMotion ? (
+          <DriftParticles reducedMotion={reducedMotion} count={42} />
+        ) : null}
+        <Environment preset="apartment" frames={1} environmentIntensity={0.45} />
+        <ContactShadows
+          position={[0, -1.15, 0]}
+          opacity={0.32}
+          scale={10}
+          blur={2.5}
+          far={4}
+          resolution={256}
+          frames={1}
+          color="#2a2520"
+        />
+        <InteractiveControls
+          reducedMotion={reducedMotion}
+          onInteractChange={setInteracting}
+        />
+      </Suspense>
+    </>
+  );
+}
+
+export function ProductViewer({ modelPath, className }: ProductViewerProps) {
   const [reducedMotion, setReducedMotion] = useState(false);
 
   useEffect(() => {
@@ -63,9 +195,16 @@ export function ProductViewer({ accent, tint, className }: ProductViewerProps) {
   }, []);
 
   return (
-    <div className={className} role="img" aria-label="Interactive 3D product preview">
+    <div
+      className={cn(
+        "touch-none cursor-grab active:cursor-grabbing",
+        className,
+      )}
+      role="img"
+      aria-label="Interactive 3D product preview. Click and drag to rotate, right-drag or two-finger drag to move, scroll to zoom."
+    >
       <Canvas
-        camera={{ position: [2.45, 1.45, 2.85], fov: 40 }}
+        camera={{ position: [2.2, 1.4, 2.6], fov: 40 }}
         dpr={[1, 1.35]}
         gl={{
           antialias: true,
@@ -74,42 +213,12 @@ export function ProductViewer({ accent, tint, className }: ProductViewerProps) {
         }}
         performance={{ min: 0.5 }}
       >
-        <color attach="background" args={["#13161c"]} />
-        <fog attach="fog" args={["#13161c", 5.5, 13]} />
-        <ambientLight intensity={0.28} />
-        <directionalLight position={[3.2, 4.2, 2]} intensity={1.05} color="#f0e6da" />
-        <directionalLight position={[-2.4, 1.2, -2]} intensity={0.3} color="#7a8aa0" />
-        <spotLight
-          position={[0, 4, 2]}
-          intensity={0.35}
-          angle={0.5}
-          penumbra={0.8}
-          color="#c8a27d"
-        />
-        <Suspense fallback={null}>
-          <PreviewMesh accent={accent} tint={tint} />
-          <Environment preset="warehouse" frames={1} environmentIntensity={0.35} />
-          <ContactShadows
-            position={[0, -1.2, 0]}
-            opacity={0.45}
-            scale={10}
-            blur={2.4}
-            far={4}
-            resolution={256}
-            frames={1}
-            color="#000000"
-          />
-          <OrbitControls
-            enablePan={false}
-            minDistance={2.1}
-            maxDistance={5}
-            autoRotate={!reducedMotion}
-            autoRotateSpeed={0.35}
-            enableDamping
-            dampingFactor={0.08}
-          />
-        </Suspense>
+        <Scene modelPath={modelPath} reducedMotion={reducedMotion} />
       </Canvas>
     </div>
   );
 }
+
+useGLTF.preload("/models/helmet.glb");
+useGLTF.preload("/models/fox.glb");
+useGLTF.preload("/models/duck.glb");

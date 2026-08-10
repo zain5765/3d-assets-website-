@@ -31,8 +31,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
         <div className="aspect-[4/3] md:aspect-square">
           {active === "3d" ? (
             <ProductViewerMount
-              accent={product.accent}
-              tint={product.viewerTint}
+              modelPath={product.modelPath}
               className="relative h-full w-full"
             />
           ) : activeImage ? (
@@ -45,7 +44,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
           ) : null}
         </div>
 
-        <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2 border border-line bg-void/75 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.18em] text-fog-soft sm:left-4 sm:top-4">
+        <div className="pointer-events-none absolute left-3 top-3 flex items-center gap-2 border border-line bg-surface/90 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.18em] text-fog-soft sm:left-4 sm:top-4">
           {active === "3d" ? (
             <>
               <Box size={12} className="text-bronze" aria-hidden />
@@ -58,7 +57,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
 
         {active === "3d" ? (
           <p className="pointer-events-none absolute bottom-3 right-3 hidden text-[10px] uppercase tracking-[0.18em] text-muted sm:bottom-4 sm:right-4 md:block">
-            Drag to orbit
+            Drag to rotate · Right-drag to move
           </p>
         ) : null}
       </div>
@@ -84,7 +83,7 @@ export function ProductGallery({ product }: ProductGalleryProps) {
           <div
             className="absolute inset-0"
             style={{
-              background: `radial-gradient(circle at 40% 35%, ${product.accent}88, ${product.viewerTint}55 45%, #12151b 80%)`,
+              background: `radial-gradient(circle at 40% 35%, ${product.accent}88, ${product.viewerTint}55 45%, #2a2723 80%)`,
             }}
             aria-hidden
           />

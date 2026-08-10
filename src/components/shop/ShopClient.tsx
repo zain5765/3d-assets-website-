@@ -118,7 +118,7 @@ export function ShopClient() {
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-50 bg-void/70 lg:hidden"
+              className="fixed inset-0 z-50 bg-void/45 lg:hidden"
               onClick={() => setMobileFiltersOpen(false)}
             />
             <motion.div
@@ -147,7 +147,7 @@ export function ShopClient() {
               <button
                 type="button"
                 onClick={() => setMobileFiltersOpen(false)}
-                className="mt-4 w-full bg-bronze py-3 text-sm font-medium text-void"
+                className="mt-4 w-full bg-bronze py-3 text-sm font-medium text-surface"
               >
                 Show {results.length} results
               </button>

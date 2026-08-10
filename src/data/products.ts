@@ -6,8 +6,28 @@ import type {
 
 type ProductSeed = Omit<
   Product,
-  "textureResolution" | "license" | "rating" | "reviewCount" | "images"
+  | "textureResolution"
+  | "license"
+  | "rating"
+  | "reviewCount"
+  | "images"
+  | "modelPath"
 >;
+
+function modelForCategory(category: Product["category"]) {
+  switch (category) {
+    case "characters":
+      return "/models/fox.glb";
+    case "weapons":
+    case "vehicles":
+      return "/models/helmet.glb";
+    case "props":
+      return "/models/duck.glb";
+    case "environments":
+    default:
+      return "/models/helmet.glb";
+  }
+}
 
 function buildImages(name: string): ProductImage[] {
   return [
@@ -20,7 +40,12 @@ function buildImages(name: string): ProductImage[] {
 
 function commerceFields(seed: ProductSeed): Pick<
   Product,
-  "textureResolution" | "license" | "rating" | "reviewCount" | "images"
+  | "textureResolution"
+  | "license"
+  | "rating"
+  | "reviewCount"
+  | "images"
+  | "modelPath"
 > {
   const idNum = Number(seed.id) || 1;
   const rating = Math.round((4.4 + ((idNum * 7) % 6) / 10) * 10) / 10;
@@ -35,6 +60,7 @@ function commerceFields(seed: ProductSeed): Pick<
     rating,
     reviewCount,
     images: buildImages(seed.slug),
+    modelPath: modelForCategory(seed.category),
   };
 }
 

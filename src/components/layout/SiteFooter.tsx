@@ -19,7 +19,7 @@ const studioLinks = [
 
 export function SiteFooter() {
   return (
-    <footer className="border-t border-line bg-void" role="contentinfo">
+    <footer className="border-t border-line bg-elevated" role="contentinfo">
       <div className="mx-auto max-w-7xl px-5 pt-14 sm:px-6 md:px-8 md:pt-20">
         <div className="grid gap-12 border-b border-line pb-12 md:grid-cols-[1.4fr_1fr_1fr_1.1fr] md:gap-10 md:pb-14">
           <div>

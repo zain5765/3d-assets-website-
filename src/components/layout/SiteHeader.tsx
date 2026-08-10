@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
+import { Menu, ShoppingBag, X } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useId, useState } from "react";
+import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,7 @@ export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const menuId = useId();
   const reduceMotion = useReducedMotion();
+  const { itemCount, openCart } = useCart();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -45,7 +47,7 @@ export function SiteHeader() {
       className={cn(
         "fixed inset-x-0 top-0 z-40 transition-[background,border-color,backdrop-filter] duration-300",
         scrolled
-          ? "border-b border-line/80 bg-void/85 backdrop-blur-md"
+          ? "border-b border-line/90 bg-surface/90 backdrop-blur-md"
           : "border-b border-transparent bg-transparent",
       )}
     >
@@ -58,7 +60,7 @@ export function SiteHeader() {
           ATLAS
         </Link>
 
-        <nav className="hidden items-center gap-8 lg:gap-10 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-8 md:flex lg:gap-10" aria-label="Primary">
           {links.map((link) => {
             const active =
               link.href === "/shop"
@@ -83,22 +85,38 @@ export function SiteHeader() {
           })}
         </nav>
 
-        <div className="hidden md:block">
-          <Button href="/shop" variant="secondary" className="min-h-10 px-4 py-2.5 text-[13px]">
-            Browse models
-          </Button>
-        </div>
+        <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={openCart}
+            className="relative inline-flex min-h-11 min-w-11 items-center justify-center text-fog transition-colors hover:text-bronze-soft"
+            aria-label={`Open cart${itemCount ? `, ${itemCount} items` : ""}`}
+          >
+            <ShoppingBag size={20} strokeWidth={1.6} aria-hidden />
+            {itemCount > 0 ? (
+              <span className="absolute right-1.5 top-1.5 flex h-4 min-w-4 items-center justify-center bg-bronze px-1 text-[10px] font-medium text-surface">
+                {itemCount > 99 ? "99+" : itemCount}
+              </span>
+            ) : null}
+          </button>
 
-        <button
-          type="button"
-          className="inline-flex min-h-11 min-w-11 items-center justify-center text-fog md:hidden"
-          aria-label={open ? "Close menu" : "Open menu"}
-          aria-expanded={open}
-          aria-controls={menuId}
-          onClick={() => setOpen((value) => !value)}
-        >
-          {open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
-        </button>
+          <div className="hidden md:block">
+            <Button href="/shop" variant="secondary" className="min-h-10 px-4 py-2.5 text-[13px]">
+              Browse models
+            </Button>
+          </div>
+
+          <button
+            type="button"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center text-fog md:hidden"
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls={menuId}
+            onClick={() => setOpen((value) => !value)}
+          >
+            {open ? <X size={22} aria-hidden /> : <Menu size={22} aria-hidden />}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence>
@@ -109,7 +127,7 @@ export function SiteHeader() {
             animate={{ opacity: 1, y: 0 }}
             exit={reduceMotion ? undefined : { opacity: 0, y: -6 }}
             transition={{ duration: 0.2 }}
-            className="border-t border-line bg-void/98 px-5 py-6 md:hidden"
+            className="border-t border-line bg-surface px-5 py-6 md:hidden"
           >
             <nav className="flex flex-col gap-1" aria-label="Mobile">
               {links.map((link) => (

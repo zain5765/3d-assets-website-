@@ -16,24 +16,24 @@ const kindStyles: Record<
   (accent: string, tint: string) => CSSProperties
 > = {
   studio: (accent, tint) => ({
-    background: `radial-gradient(ellipse at 40% 30%, ${accent}55 0%, transparent 50%), linear-gradient(160deg, #1a1e27 0%, #0c0e12 100%)`,
-    ["--shape" as string]: `radial-gradient(circle at 35% 30%, ${accent}, ${tint} 50%, #12151b 78%)`,
+    background: `radial-gradient(ellipse at 40% 30%, ${accent}50 0%, transparent 50%), linear-gradient(160deg, #3a3631 0%, #2a2723 100%)`,
+    ["--shape" as string]: `radial-gradient(circle at 35% 30%, ${accent}, ${tint} 50%, #1f1c19 78%)`,
   }),
   detail: (accent, tint) => ({
-    background: `linear-gradient(135deg, ${tint}44 0%, #12151b 55%, #0c0e12 100%)`,
-    ["--shape" as string]: `linear-gradient(145deg, ${accent}dd, ${tint} 60%, #1a1e27)`,
+    background: `linear-gradient(135deg, ${tint}44 0%, #2f2b27 55%, #24211e 100%)`,
+    ["--shape" as string]: `linear-gradient(145deg, ${accent}dd, ${tint} 60%, #3a3631)`,
   }),
   wireframe: (accent) => ({
     background: `
-      linear-gradient(to right, rgba(200,162,125,0.08) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(200,162,125,0.08) 1px, transparent 1px),
-      linear-gradient(160deg, #141820, #0c0e12)`,
+      linear-gradient(to right, rgba(191,145,96,0.12) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(191,145,96,0.12) 1px, transparent 1px),
+      linear-gradient(160deg, #35312c, #2a2723)`,
     backgroundSize: "24px 24px, 24px 24px, auto",
     ["--shape" as string]: `linear-gradient(180deg, ${accent}66, transparent)`,
   }),
   materials: (accent, tint) => ({
-    background: `linear-gradient(160deg, #151820 0%, #0e1015 100%)`,
-    ["--shape" as string]: `conic-gradient(from 210deg, ${accent}, ${tint}, #2a303c, ${accent})`,
+    background: `linear-gradient(160deg, #35312c 0%, #2a2723 100%)`,
+    ["--shape" as string]: `conic-gradient(from 210deg, ${accent}, ${tint}, #4a453e, ${accent})`,
   }),
 };
 

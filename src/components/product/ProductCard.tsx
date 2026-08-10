@@ -42,13 +42,13 @@ export function ProductCard({
         <div
           className="relative aspect-[4/3] overflow-hidden"
           style={{
-            background: `radial-gradient(ellipse at 40% 30%, ${product.viewerTint}22 0%, transparent 55%), linear-gradient(160deg, #1a1e27 0%, #0e1015 100%)`,
+            background: `radial-gradient(ellipse at 40% 30%, ${product.viewerTint}30 0%, transparent 55%), linear-gradient(160deg, #3a3631 0%, #2a2723 100%)`,
           }}
         >
           <div
             className="absolute inset-[20%] transition-transform duration-700 ease-out group-hover:scale-[1.04]"
             style={{
-              background: `radial-gradient(circle at 32% 28%, ${product.accent}cc, ${product.viewerTint}88 42%, #1a1e27 78%)`,
+              background: `radial-gradient(circle at 32% 28%, ${product.accent}cc, ${product.viewerTint}88 42%, #1f1c19 78%)`,
               clipPath: "polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)",
               filter: "saturate(0.85) brightness(0.9)",
             }}
@@ -57,18 +57,18 @@ export function ProductCard({
 
           <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
             {product.isNew ? (
-              <span className="border border-line bg-void/75 px-2 py-1 text-[10px] uppercase tracking-[0.16em] text-fog-soft">
+              <span className="border border-white/15 bg-void/55 px-2 py-1 text-[10px] uppercase tracking-[0.16em] text-[#ebe6de]">
                 New
               </span>
             ) : null}
             {product.bestSeller ? (
-              <span className="border border-bronze/40 bg-void/75 px-2 py-1 text-[10px] uppercase tracking-[0.16em] text-bronze-soft">
+              <span className="border border-bronze/45 bg-void/55 px-2 py-1 text-[10px] uppercase tracking-[0.16em] text-bronze-soft">
                 Best seller
               </span>
             ) : null}
           </div>
 
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-[#12151b] to-transparent" aria-hidden />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface to-transparent" aria-hidden />
           <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between">
             <span className="text-[10px] font-medium uppercase tracking-[0.22em] text-muted">
               {product.category}

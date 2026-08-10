@@ -14,7 +14,7 @@ export function RelatedProducts({ products, category }: RelatedProductsProps) {
   if (products.length === 0) return null;
 
   return (
-    <section className="border-t border-line bg-void px-6 py-20 md:px-8 md:py-24">
+    <section className="border-t border-line bg-elevated px-6 py-20 md:px-8 md:py-24">
       <div className="mx-auto max-w-7xl">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>

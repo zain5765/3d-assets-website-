@@ -1,0 +1,86 @@
+import { NextResponse } from "next/server";
+import { verifyDemoPurchaseToken } from "@/lib/checkout";
+import type { PurchaseLine } from "@/types/checkout";
+import { getProductBySlug } from "@/data/products";
+import { getStripe } from "@/lib/stripe";
+
+export async function GET(request: Request) {
+  const { searchParams } = new URL(request.url);
+  const sessionId = searchParams.get("session_id");
+  const demoToken = searchParams.get("demo");
+
+  if (demoToken) {
+    const lines = verifyDemoPurchaseToken(demoToken);
+    if (!lines) {
+      return NextResponse.json({ error: "Invalid or expired demo purchase." }, { status: 400 });
+    }
+    return NextResponse.json({
+      mode: "demo",
+      status: "paid",
+      lines,
+    });
+  }
+
+  if (!sessionId) {
+    return NextResponse.json({ error: "Missing session." }, { status: 400 });
+  }
+
+  const stripe = getStripe();
+  if (!stripe) {
+    return NextResponse.json({ error: "Stripe is not configured." }, { status: 500 });
+  }
+
+  const session = await stripe.checkout.sessions.retrieve(sessionId, {
+    expand: ["line_items.data.price.product"],
+  });
+
+  if (session.payment_status !== "paid") {
+    return NextResponse.json({ error: "Payment not completed." }, { status: 402 });
+  }
+
+  const lines: PurchaseLine[] = [];
+  const stripeLines = session.line_items?.data ?? [];
+
+  for (const item of stripeLines) {
+    const product = item.price?.product;
+    const metadata =
+      product && typeof product !== "string" && !product.deleted
+        ? product.metadata
+        : undefined;
+    const slug = metadata?.slug;
+    if (!slug) continue;
+    const catalogProduct = getProductBySlug(slug);
+    if (!catalogProduct) continue;
+
+    lines.push({
+      productId: catalogProduct.id,
+      slug: catalogProduct.slug,
+      name: catalogProduct.name,
+      quantity: item.quantity ?? 1,
+      unitAmount: catalogProduct.price,
+      downloadName: `${catalogProduct.slug}.glb`,
+    });
+  }
+
+  // Fallback to session metadata if expanded products missing
+  if (lines.length === 0 && session.metadata?.slugs) {
+    for (const slug of session.metadata.slugs.split(",")) {
+      const catalogProduct = getProductBySlug(slug.trim());
+      if (!catalogProduct) continue;
+      lines.push({
+        productId: catalogProduct.id,
+        slug: catalogProduct.slug,
+        name: catalogProduct.name,
+        quantity: 1,
+        unitAmount: catalogProduct.price,
+        downloadName: `${catalogProduct.slug}.glb`,
+      });
+    }
+  }
+
+  return NextResponse.json({
+    mode: "stripe",
+    status: session.payment_status,
+    lines,
+  });
+}
