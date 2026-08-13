@@ -12,7 +12,20 @@ type ProductSeed = Omit<
   | "reviewCount"
   | "images"
   | "modelPath"
->;
+  | "packFiles"
+> &
+  Partial<
+    Pick<
+      Product,
+      | "textureResolution"
+      | "license"
+      | "rating"
+      | "reviewCount"
+      | "images"
+      | "modelPath"
+      | "packFiles"
+    >
+  >;
 
 function modelForCategory(category: Product["category"]) {
   switch (category) {
@@ -65,7 +78,17 @@ function commerceFields(seed: ProductSeed): Pick<
 }
 
 function createProduct(seed: ProductSeed): Product {
-  return { ...seed, ...commerceFields(seed) };
+  const generated = commerceFields(seed);
+  return {
+    ...seed,
+    textureResolution: seed.textureResolution ?? generated.textureResolution,
+    license: seed.license ?? generated.license,
+    rating: seed.rating ?? generated.rating,
+    reviewCount: seed.reviewCount ?? generated.reviewCount,
+    images: seed.images ?? generated.images,
+    modelPath: seed.modelPath ?? generated.modelPath,
+    packFiles: seed.packFiles ?? [],
+  };
 }
 
 const seeds: ProductSeed[] = [
@@ -372,6 +395,73 @@ const seeds: ProductSeed[] = [
     isNew: true,
     accent: "#6B7C8F",
     viewerTint: "#404E5C",
+  },
+  {
+    id: "17",
+    slug: "emerald-whisker-mage",
+    name: "Emerald Whisker Mage",
+    tagline: "Textured mage character with private source files.",
+    description:
+      "A fully textured mage character authored for game and film pipelines. Rotate the public web preview on this page. The production source pack — full-resolution GLB, FBX, OBJ, and the native Blender file — stays private and unlocks only after purchase.",
+    category: "characters",
+    price: 37,
+    polyCount: "Web preview · full-resolution source after purchase",
+    textureResolution: "2K–4K",
+    license: "Private",
+    rating: 0,
+    reviewCount: 0,
+    formats: ["GLB", "FBX", "OBJ", "BLEND"],
+    engines: ["Unity", "Unreal", "Godot", "Blender"],
+    maps: ["Albedo", "Normal", "Roughness", "Metallic"],
+    images: [
+      {
+        id: "emerald-whisker-mage-studio",
+        label: "Studio",
+        kind: "studio",
+        src: "/images/products/emerald-whisker-mage/studio.png",
+      },
+      {
+        id: "emerald-whisker-mage-detail",
+        label: "Detail",
+        kind: "detail",
+        src: "/images/products/emerald-whisker-mage/detail.png",
+      },
+      {
+        id: "emerald-whisker-mage-angle",
+        label: "Angle",
+        kind: "studio",
+        src: "/images/products/emerald-whisker-mage/turntable.png",
+      },
+    ],
+    featured: true,
+    bestSeller: false,
+    isNew: true,
+    accent: "#5FAE8A",
+    viewerTint: "#2F5C4A",
+    modelPath: "/models/previews/emerald-whisker-mage.glb",
+    previewPoster: "/images/products/emerald-whisker-mage/studio.png",
+    packFiles: [
+      {
+        format: "GLB",
+        fileName: "emerald-whisker-mage.glb",
+        contentType: "model/gltf-binary",
+      },
+      {
+        format: "FBX",
+        fileName: "emerald-whisker-mage_fbx.zip",
+        contentType: "application/zip",
+      },
+      {
+        format: "OBJ",
+        fileName: "emerald-whisker-mage_obj.zip",
+        contentType: "application/zip",
+      },
+      {
+        format: "BLEND",
+        fileName: "emerald-whisker-mage.blend",
+        contentType: "application/octet-stream",
+      },
+    ],
   },
 ];
 

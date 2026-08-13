@@ -18,6 +18,7 @@ import {
   products,
 } from "@/data/products";
 import { formatPrice } from "@/lib/format";
+import { getSiteUrl } from "@/lib/site";
 
 interface ProductPageProps {
   params: Promise<{ slug: string }>;
@@ -36,6 +37,9 @@ export async function generateMetadata({
 
   const title = `${product.name} — Game-Ready 3D Model`;
   const description = `${product.tagline} ${product.polyCount}, ${product.textureResolution} textures, ${product.formats.join("/")} for ${product.engines.join(", ")}.`;
+  const images = product.previewPoster
+    ? [{ url: product.previewPoster, alt: product.name }]
+    : undefined;
 
   return {
     title: product.name,
@@ -48,11 +52,13 @@ export async function generateMetadata({
       description,
       type: "website",
       url: `/product/${product.slug}`,
+      images,
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: product.previewPoster ? [product.previewPoster] : undefined,
     },
   };
 }
@@ -64,6 +70,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
   if (!product) notFound();
 
   const related = getRelatedProducts(product.slug, 4);
+  const productUrl = `${getSiteUrl()}/product/${product.slug}`;
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -72,22 +79,17 @@ export default async function ProductPage({ params }: ProductPageProps) {
     description: product.description,
     category: product.category,
     sku: product.id,
+    url: productUrl,
     brand: {
       "@type": "Brand",
       name: "ATLAS",
     },
     offers: {
       "@type": "Offer",
+      url: productUrl,
       priceCurrency: "USD",
       price: product.price,
       availability: "https://schema.org/InStock",
-    },
-    aggregateRating: {
-      "@type": "AggregateRating",
-      ratingValue: product.rating,
-      reviewCount: product.reviewCount,
-      bestRating: 5,
-      worstRating: 1,
     },
   };
 
@@ -135,11 +137,13 @@ export default async function ProductPage({ params }: ProductPageProps) {
               {product.tagline}
             </p>
 
-            <ProductRating
-              rating={product.rating}
-              reviewCount={product.reviewCount}
-              className="mt-5"
-            />
+            {product.reviewCount > 0 ? (
+              <ProductRating
+                rating={product.rating}
+                reviewCount={product.reviewCount}
+                className="mt-5"
+              />
+            ) : null}
 
             <div className="mt-8 flex flex-wrap items-end gap-3 border-y border-line py-6">
               <p className="font-display text-4xl font-medium tabular-nums text-fog">
@@ -167,7 +171,9 @@ export default async function ProductPage({ params }: ProductPageProps) {
               </li>
               <li className="flex items-start gap-2.5 text-xs leading-relaxed text-muted">
                 <InfinityIcon size={14} className="mt-0.5 shrink-0 text-bronze" aria-hidden />
-                Lifetime updates included
+                {product.license === "Private"
+                  ? "Source files unlock after payment"
+                  : "Lifetime updates included"}
               </li>
             </ul>
 

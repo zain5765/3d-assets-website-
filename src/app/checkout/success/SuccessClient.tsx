@@ -6,17 +6,20 @@ import { useEffect, useState } from "react";
 import { Check, Download, LoaderCircle } from "lucide-react";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
-import type { PurchaseLine } from "@/types/checkout";
+import { getProductBySlug } from "@/data/products";
 import { formatPrice } from "@/lib/format";
+import type { PurchaseLine } from "@/types/checkout";
 
 export default function CheckoutSuccessPage() {
   const searchParams = useSearchParams();
+  const checkoutId =
+    searchParams.get("checkout_id") ?? searchParams.get("checkoutId");
   const sessionId = searchParams.get("session_id");
   const demoToken = searchParams.get("demo");
   const { clearCart, closeCart } = useCart();
 
   const [lines, setLines] = useState<PurchaseLine[]>([]);
-  const [mode, setMode] = useState<"stripe" | "demo" | null>(null);
+  const [mode, setMode] = useState<"polar" | "stripe" | "demo" | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -26,21 +29,23 @@ export default function CheckoutSuccessPage() {
 
   useEffect(() => {
     async function load() {
-      if (!sessionId && !demoToken) {
+      if (!checkoutId && !sessionId && !demoToken) {
         setError("No purchase session found.");
         setLoading(false);
         return;
       }
 
-      const query = sessionId
-        ? `session_id=${encodeURIComponent(sessionId)}`
-        : `demo=${encodeURIComponent(demoToken ?? "")}`;
+      const query = checkoutId
+        ? `checkout_id=${encodeURIComponent(checkoutId)}`
+        : sessionId
+          ? `session_id=${encodeURIComponent(sessionId)}`
+          : `demo=${encodeURIComponent(demoToken ?? "")}`;
 
       try {
         const response = await fetch(`/api/checkout/session?${query}`);
         const data = (await response.json()) as {
           error?: string;
-          mode?: "stripe" | "demo";
+          mode?: "polar" | "stripe" | "demo";
           lines?: PurchaseLine[];
         };
 
@@ -61,13 +66,16 @@ export default function CheckoutSuccessPage() {
     }
 
     void load();
-  }, [sessionId, demoToken, clearCart]);
+  }, [checkoutId, sessionId, demoToken, clearCart]);
 
-  const downloadHref = (slug: string) => {
-    if (sessionId) {
-      return `/api/download?slug=${encodeURIComponent(slug)}&session_id=${encodeURIComponent(sessionId)}`;
-    }
-    return `/api/download?slug=${encodeURIComponent(slug)}&demo=${encodeURIComponent(demoToken ?? "")}`;
+  const downloadHref = (slug: string, format?: string) => {
+    const params = new URLSearchParams();
+    params.set("slug", slug);
+    if (format) params.set("format", format);
+    if (checkoutId) params.set("checkout_id", checkoutId);
+    else if (sessionId) params.set("session_id", sessionId);
+    else if (demoToken) params.set("demo", demoToken);
+    return `/api/download?${params.toString()}`;
   };
 
   return (
@@ -97,32 +105,55 @@ export default function CheckoutSuccessPage() {
           <p className="mt-4 max-w-xl text-base leading-relaxed text-muted">
             Download your licensed files below.
             {mode === "demo"
-              ? " This was a demo checkout — add Stripe keys to accept real payments."
+              ? " This was a demo checkout — add Polar keys to accept real payments."
               : null}
           </p>
 
           <ul className="mt-10 space-y-3">
-            {lines.map((line) => (
-              <li
-                key={line.productId}
-                className="flex flex-col gap-4 border border-line bg-surface/40 px-5 py-4 sm:flex-row sm:items-center sm:justify-between"
-              >
-                <div>
-                  <p className="font-display text-lg text-fog">{line.name}</p>
-                  <p className="mt-1 text-sm text-muted">
-                    Qty {line.quantity} · {formatPrice(line.unitAmount)} ·{" "}
-                    {line.downloadName}
-                  </p>
-                </div>
-                <a
-                  href={downloadHref(line.slug)}
-                  className="inline-flex min-h-11 items-center justify-center gap-2 bg-bronze px-5 text-sm font-medium text-void transition-colors hover:bg-bronze-soft"
+            {lines.map((line) => {
+              const product = getProductBySlug(line.slug);
+              const packFiles = product?.packFiles ?? [];
+
+              return (
+                <li
+                  key={line.productId}
+                  className="flex flex-col gap-4 border border-line bg-surface/40 px-5 py-4"
                 >
-                  <Download size={16} aria-hidden />
-                  Download
-                </a>
-              </li>
-            ))}
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <p className="font-display text-lg text-fog">{line.name}</p>
+                      <p className="mt-1 text-sm text-muted">
+                        Qty {line.quantity} · {formatPrice(line.unitAmount)} ·{" "}
+                        {line.downloadName}
+                      </p>
+                    </div>
+                    {packFiles.length === 0 ? (
+                      <a
+                        href={downloadHref(line.slug)}
+                        className="inline-flex min-h-11 items-center justify-center gap-2 bg-bronze px-5 text-sm font-medium text-void transition-colors hover:bg-bronze-soft"
+                      >
+                        <Download size={16} aria-hidden />
+                        Download
+                      </a>
+                    ) : null}
+                  </div>
+                  {packFiles.length > 0 ? (
+                    <div className="flex flex-wrap gap-2">
+                      {packFiles.map((file) => (
+                        <a
+                          key={file.format}
+                          href={downloadHref(line.slug, file.format)}
+                          className="inline-flex min-h-11 items-center justify-center gap-2 border border-line bg-surface px-4 text-sm font-medium text-fog transition-colors hover:border-bronze/50 hover:text-bronze-soft"
+                        >
+                          <Download size={15} aria-hidden />
+                          {file.format}
+                        </a>
+                      ))}
+                    </div>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
 
           <div className="mt-10 flex flex-wrap gap-3">

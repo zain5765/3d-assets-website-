@@ -1,4 +1,5 @@
 import Stripe from "stripe";
+export { getSiteUrl } from "@/lib/site";
 
 export function getStripe() {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -10,8 +11,4 @@ export function getStripe() {
 
 export function isStripeConfigured() {
   return Boolean(process.env.STRIPE_SECRET_KEY);
-}
-
-export function getSiteUrl() {
-  return process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 }

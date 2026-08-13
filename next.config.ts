@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   outputFileTracingRoot: path.join(__dirname),
   transpilePackages: ["three"],
+  outputFileTracingIncludes: {
+    "/api/download": ["./private/catalog/**/*"],
+  },
 };
 
 export default nextConfig;

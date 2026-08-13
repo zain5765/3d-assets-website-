@@ -1,10 +1,13 @@
 import { NextResponse } from "next/server";
 import {
   createDemoPurchaseToken,
+  isDemoCheckoutAllowed,
   resolveCheckoutLines,
 } from "@/lib/checkout";
+import { createPolarCheckout, isPolarConfigured } from "@/lib/polar";
+import { getSiteUrl } from "@/lib/site";
+import { getStripe, isStripeConfigured } from "@/lib/stripe";
 import type { CheckoutLineInput } from "@/types/checkout";
-import { getSiteUrl, getStripe, isStripeConfigured } from "@/lib/stripe";
 
 export async function POST(request: Request) {
   let body: { items?: CheckoutLineInput[] };
@@ -20,9 +23,36 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Your cart is empty." }, { status: 400 });
   }
 
-  const siteUrl = getSiteUrl();
+  const siteUrl = getSiteUrl(request);
+
+  if (isPolarConfigured()) {
+    try {
+      const checkout = await createPolarCheckout(request, lines);
+      return NextResponse.json({
+        mode: "polar",
+        url: checkout.url,
+        checkoutId: checkout.checkoutId,
+      });
+    } catch (error) {
+      console.error("Polar checkout failed", error);
+      return NextResponse.json(
+        { error: "Unable to start Polar checkout." },
+        { status: 502 },
+      );
+    }
+  }
 
   if (!isStripeConfigured()) {
+    if (!isDemoCheckoutAllowed()) {
+      return NextResponse.json(
+        {
+          error:
+            "Payments are not configured. Add POLAR_ACCESS_TOKEN, or set CHECKOUT_DEMO_SECRET for local demo checkout.",
+        },
+        { status: 503 },
+      );
+    }
+
     const token = createDemoPurchaseToken(lines);
     return NextResponse.json({
       mode: "demo",
@@ -33,7 +63,7 @@ export async function POST(request: Request) {
   const stripe = getStripe();
   if (!stripe) {
     return NextResponse.json(
-      { error: "Stripe is not configured." },
+      { error: "Payments are not configured." },
       { status: 500 },
     );
   }

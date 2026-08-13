@@ -1,13 +1,40 @@
 import { createHmac, timingSafeEqual } from "crypto";
-import path from "path";
 import { getProductBySlug, products } from "@/data/products";
+import { getPurchaseDownloadName } from "@/lib/pack-files";
+import { isPolarConfigured } from "@/lib/polar";
+import { isStripeConfigured } from "@/lib/stripe";
 import type { Product } from "@/types/product";
 import type { CheckoutLineInput, PurchaseLine } from "@/types/checkout";
 
 export type { CheckoutLineInput, PurchaseLine };
+export { getDownloadFilePath, getPackDownload, getPurchaseDownloadName } from "@/lib/pack-files";
 
 function demoSecret() {
-  return process.env.CHECKOUT_DEMO_SECRET ?? "atlas-demo-checkout-secret";
+  return process.env.CHECKOUT_DEMO_SECRET ?? "";
+}
+
+function toPurchaseLine(product: Product, quantity: number): PurchaseLine {
+  return {
+    productId: product.id,
+    slug: product.slug,
+    name: product.name,
+    quantity,
+    unitAmount: product.price,
+    downloadName: getPurchaseDownloadName(product),
+  };
+}
+
+export function isDemoCheckoutAllowed() {
+  if (!demoSecret()) return false;
+  if (process.env.ALLOW_DEMO_CHECKOUT === "true") return true;
+  if (process.env.VERCEL_ENV === "production") return false;
+  if (
+    process.env.NODE_ENV === "production" &&
+    process.env.VERCEL_ENV !== "preview"
+  ) {
+    return false;
+  }
+  return !isPolarConfigured() && !isStripeConfigured();
 }
 
 export function resolveCheckoutLines(input: CheckoutLineInput[]): PurchaseLine[] {
@@ -17,25 +44,18 @@ export function resolveCheckoutLines(input: CheckoutLineInput[]): PurchaseLine[]
     const product = products.find((entry) => entry.id === item.productId);
     if (!product) continue;
     const quantity = Math.min(Math.max(Math.floor(item.quantity), 1), 20);
-    lines.push({
-      productId: product.id,
-      slug: product.slug,
-      name: product.name,
-      quantity,
-      unitAmount: product.price,
-      downloadName: `${product.slug}.glb`,
-    });
+    lines.push(toPurchaseLine(product, quantity));
   }
 
   return lines;
 }
 
-export function getDownloadFilePath(product: Product) {
-  const relative = product.modelPath.replace(/^\//, "");
-  return path.join(process.cwd(), "public", relative);
-}
-
 export function createDemoPurchaseToken(lines: PurchaseLine[]) {
+  const secret = demoSecret();
+  if (!secret) {
+    throw new Error("CHECKOUT_DEMO_SECRET is not set.");
+  }
+
   const payload = Buffer.from(
     JSON.stringify({
       lines: lines.map((line) => ({
@@ -48,7 +68,7 @@ export function createDemoPurchaseToken(lines: PurchaseLine[]) {
     "utf8",
   ).toString("base64url");
 
-  const signature = createHmac("sha256", demoSecret())
+  const signature = createHmac("sha256", secret)
     .update(payload)
     .digest("base64url");
 
@@ -56,10 +76,15 @@ export function createDemoPurchaseToken(lines: PurchaseLine[]) {
 }
 
 export function verifyDemoPurchaseToken(token: string) {
+  if (!isDemoCheckoutAllowed()) return null;
+
+  const secret = demoSecret();
+  if (!secret) return null;
+
   const [payload, signature] = token.split(".");
   if (!payload || !signature) return null;
 
-  const expected = createHmac("sha256", demoSecret())
+  const expected = createHmac("sha256", secret)
     .update(payload)
     .digest("base64url");
 
@@ -88,7 +113,7 @@ export function verifyDemoPurchaseToken(token: string) {
           name: product.name,
           quantity: line.quantity,
           unitAmount: product.price,
-          downloadName: `${product.slug}.glb`,
+          downloadName: getPurchaseDownloadName(product),
         } satisfies PurchaseLine;
       })
       .filter((line): line is PurchaseLine => Boolean(line));

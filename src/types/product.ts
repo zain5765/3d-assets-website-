@@ -21,12 +21,20 @@ export type ProductImageKind = "studio" | "detail" | "wireframe" | "materials";
 export type ProductLicense =
   | "Royalty-Free"
   | "Commercial"
-  | "Extended Studio";
+  | "Extended Studio"
+  | "Private";
 
 export interface ProductImage {
   id: string;
   label: string;
   kind: ProductImageKind;
+  src?: string;
+}
+
+export interface ProductPackFile {
+  format: ProductFormat;
+  fileName: string;
+  contentType: string;
 }
 
 export interface Product {
@@ -51,7 +59,12 @@ export interface Product {
   isNew: boolean;
   accent: string;
   viewerTint: string;
+  /** Public preview GLB. Empty when the source is private until purchase. */
   modelPath: string;
+  /** Studio still shown while the 3D viewer loads, and on shop cards. */
+  previewPoster?: string;
+  /** Paid files served from private/catalog after checkout. */
+  packFiles: ProductPackFile[];
 }
 
 export interface ShopFilters {

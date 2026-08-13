@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import { verifyDemoPurchaseToken } from "@/lib/checkout";
+import { getPurchaseDownloadName } from "@/lib/pack-files";
+import { getPaidPolarPurchase } from "@/lib/polar";
 import type { PurchaseLine } from "@/types/checkout";
 import { getProductBySlug } from "@/data/products";
 import { getStripe } from "@/lib/stripe";
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
+  const checkoutId =
+    searchParams.get("checkout_id") ?? searchParams.get("checkoutId");
   const sessionId = searchParams.get("session_id");
   const demoToken = searchParams.get("demo");
 
@@ -21,13 +25,36 @@ export async function GET(request: Request) {
     });
   }
 
+  if (checkoutId) {
+    try {
+      const purchase = await getPaidPolarPurchase(checkoutId);
+      if (!purchase) {
+        return NextResponse.json(
+          { error: "Payment not completed." },
+          { status: 402 },
+        );
+      }
+      return NextResponse.json({
+        mode: "polar",
+        status: "paid",
+        lines: purchase.lines,
+      });
+    } catch (error) {
+      console.error("Polar session lookup failed", error);
+      return NextResponse.json(
+        { error: "Unable to verify purchase." },
+        { status: 502 },
+      );
+    }
+  }
+
   if (!sessionId) {
     return NextResponse.json({ error: "Missing session." }, { status: 400 });
   }
 
   const stripe = getStripe();
   if (!stripe) {
-    return NextResponse.json({ error: "Stripe is not configured." }, { status: 500 });
+    return NextResponse.json({ error: "Payments are not configured." }, { status: 500 });
   }
 
   const session = await stripe.checkout.sessions.retrieve(sessionId, {
@@ -58,11 +85,10 @@ export async function GET(request: Request) {
       name: catalogProduct.name,
       quantity: item.quantity ?? 1,
       unitAmount: catalogProduct.price,
-      downloadName: `${catalogProduct.slug}.glb`,
+      downloadName: getPurchaseDownloadName(catalogProduct),
     });
   }
 
-  // Fallback to session metadata if expanded products missing
   if (lines.length === 0 && session.metadata?.slugs) {
     const slugs = session.metadata.slugs.split(",");
     const quantities = (session.metadata.quantities ?? "")
@@ -79,7 +105,7 @@ export async function GET(request: Request) {
         name: catalogProduct.name,
         quantity: Number.isFinite(quantity) && quantity > 0 ? quantity : 1,
         unitAmount: catalogProduct.price,
-        downloadName: `${catalogProduct.slug}.glb`,
+        downloadName: getPurchaseDownloadName(catalogProduct),
       });
     });
   }

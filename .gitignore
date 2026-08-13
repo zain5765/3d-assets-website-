@@ -35,3 +35,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Paid source packs — never expose via /public or commit (GitHub 100MB limit)
+/private/catalog/**
+!/private/catalog/README.md

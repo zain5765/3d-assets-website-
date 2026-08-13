@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { Check, ShoppingBag, Zap } from "lucide-react";
+import { Check, LoaderCircle, ShoppingBag, Zap } from "lucide-react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
+import { startCheckout } from "@/lib/start-checkout";
 import type { Product } from "@/types/product";
 
 interface ProductPurchaseProps {
@@ -14,7 +15,8 @@ interface ProductPurchaseProps {
 export function ProductPurchase({ product }: ProductPurchaseProps) {
   const { addItem } = useCart();
   const [cartState, setCartState] = useState<"idle" | "added">("idle");
-  const [buyState, setBuyState] = useState<"idle" | "started">("idle");
+  const [buyState, setBuyState] = useState<"idle" | "loading" | "error">("idle");
+  const [buyError, setBuyError] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
 
   const addToCart = () => {
@@ -23,10 +25,21 @@ export function ProductPurchase({ product }: ProductPurchaseProps) {
     window.setTimeout(() => setCartState("idle"), 2000);
   };
 
-  const buyNow = () => {
-    addItem(product, { open: true });
-    setBuyState("started");
-    window.setTimeout(() => setBuyState("idle"), 2000);
+  const buyNow = async () => {
+    setBuyState("loading");
+    setBuyError(null);
+
+    const result = await startCheckout([
+      { productId: product.id, quantity: 1 },
+    ]);
+
+    if (result.error || !result.url) {
+      setBuyState("error");
+      setBuyError(result.error ?? "Checkout failed.");
+      return;
+    }
+
+    window.location.href = result.url;
   };
 
   return (
@@ -38,6 +51,7 @@ export function ProductPurchase({ product }: ProductPurchaseProps) {
           onClick={addToCart}
           className="w-full"
           aria-live="polite"
+          disabled={buyState === "loading"}
         >
           {cartState === "added" ? (
             <>
@@ -51,11 +65,17 @@ export function ProductPurchase({ product }: ProductPurchaseProps) {
             </>
           )}
         </Button>
-        <Button type="button" onClick={buyNow} className="w-full" aria-live="polite">
-          {buyState === "started" ? (
+        <Button
+          type="button"
+          onClick={buyNow}
+          className="w-full"
+          aria-live="polite"
+          disabled={buyState === "loading"}
+        >
+          {buyState === "loading" ? (
             <>
-              <Check size={16} aria-hidden />
-              In cart
+              <LoaderCircle size={16} className="animate-spin" aria-hidden />
+              Redirecting…
             </>
           ) : (
             <>
@@ -67,7 +87,18 @@ export function ProductPurchase({ product }: ProductPurchaseProps) {
       </div>
 
       <AnimatePresence mode="wait">
-        {cartState === "added" || buyState === "started" ? (
+        {buyError ? (
+          <motion.p
+            key="error"
+            initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={reduceMotion ? undefined : { opacity: 0 }}
+            className="text-xs leading-relaxed text-bronze-soft"
+            role="alert"
+          >
+            {buyError}
+          </motion.p>
+        ) : cartState === "added" ? (
           <motion.p
             key="notice"
             initial={reduceMotion ? false : { opacity: 0, y: 6 }}
@@ -76,9 +107,7 @@ export function ProductPurchase({ product }: ProductPurchaseProps) {
             className="text-xs leading-relaxed text-bronze-soft"
             role="status"
           >
-            {buyState === "started"
-              ? `${product.name} added — review your cart to continue.`
-              : `${product.name} added to cart.`}
+            {product.name} added to cart.
           </motion.p>
         ) : (
           <motion.p
@@ -87,7 +116,9 @@ export function ProductPurchase({ product }: ProductPurchaseProps) {
             animate={{ opacity: 1 }}
             className="text-xs leading-relaxed text-muted"
           >
-            Instant download. License included with every file set.
+            {product.license === "Private"
+              ? "Rotate the preview here. GLB, FBX, OBJ, and Blender source unlock only after you buy."
+              : "Instant download. License included with every file set."}
           </motion.p>
         )}
       </AnimatePresence>

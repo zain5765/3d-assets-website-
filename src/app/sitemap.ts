@@ -1,9 +1,9 @@
 import type { MetadataRoute } from "next";
 import { products } from "@/data/products";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
+import { getSiteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const siteUrl = getSiteUrl();
   const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: siteUrl,

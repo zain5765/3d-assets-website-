@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
 import type { Product, ProductImage, ProductImageKind } from "@/types/product";
 
@@ -43,6 +44,29 @@ export function ProductImageTile({
   className,
   active,
 }: ProductImageTileProps) {
+  if (image.src) {
+    return (
+      <div
+        className={cn(
+          "meshy-studio relative overflow-hidden",
+          active && "ring-1 ring-bronze/60",
+          className,
+        )}
+      >
+        <Image
+          src={image.src}
+          alt={image.label}
+          fill
+          sizes="(min-width: 1024px) 40vw, 100vw"
+          className="object-contain"
+        />
+        <span className="absolute left-3 top-3 border border-line bg-surface/80 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.18em] text-fog-soft">
+          {image.label}
+        </span>
+      </div>
+    );
+  }
+
   const style = kindStyles[image.kind](product.accent, product.viewerTint);
 
   return (

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import type { Product } from "@/types/product";
@@ -40,20 +41,37 @@ export function ProductCard({
         className="surface-card hover-lift block h-full overflow-hidden hover:border-line-strong"
       >
         <div
-          className="relative aspect-[4/3] overflow-hidden"
-          style={{
-            background: `radial-gradient(ellipse at 40% 30%, ${product.viewerTint}30 0%, transparent 55%), linear-gradient(160deg, #3a3631 0%, #2a2723 100%)`,
-          }}
+          className={cn(
+            "relative aspect-[4/3] overflow-hidden",
+            product.previewPoster && "meshy-studio",
+          )}
+          style={
+            product.previewPoster
+              ? undefined
+              : {
+                  background: `radial-gradient(ellipse at 40% 30%, ${product.viewerTint}30 0%, transparent 55%), linear-gradient(160deg, #3a3631 0%, #2a2723 100%)`,
+                }
+          }
         >
-          <div
-            className="absolute inset-[20%] transition-transform duration-700 ease-out group-hover:scale-[1.04]"
-            style={{
-              background: `radial-gradient(circle at 32% 28%, ${product.accent}cc, ${product.viewerTint}88 42%, #1f1c19 78%)`,
-              clipPath: "polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)",
-              filter: "saturate(0.85) brightness(0.9)",
-            }}
-            aria-hidden
-          />
+          {product.previewPoster ? (
+            <Image
+              src={product.previewPoster}
+              alt=""
+              fill
+              sizes="(min-width: 1280px) 30vw, (min-width: 640px) 45vw, 100vw"
+              className="object-contain transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+            />
+          ) : (
+            <div
+              className="absolute inset-[20%] transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+              style={{
+                background: `radial-gradient(circle at 32% 28%, ${product.accent}cc, ${product.viewerTint}88 42%, #1f1c19 78%)`,
+                clipPath: "polygon(50% 0%, 100% 38%, 82% 100%, 18% 100%, 0% 38%)",
+                filter: "saturate(0.85) brightness(0.9)",
+              }}
+              aria-hidden
+            />
+          )}
 
           <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
             {product.isNew ? (

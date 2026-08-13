@@ -1,38 +1,54 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect } from "react";
+import Image from "next/image";
+import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
+
+interface ProductViewerMountProps {
+  modelPath: string;
+  posterSrc?: string;
+  className?: string;
+  onSnapshot?: (dataUrl: string) => void;
+}
 
 const ProductViewer = dynamic(
   () =>
     import("@/components/three/ProductViewer").then((mod) => mod.ProductViewer),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        className="relative flex h-full min-h-[280px] w-full items-center justify-center bg-surface"
-        aria-busy="true"
-      >
-        <div className="skeleton absolute inset-0" />
-        <span className="relative z-10 text-sm text-muted">Loading 3D model…</span>
-      </div>
-    ),
-  },
+  { ssr: false, loading: () => null },
 );
-
-interface ProductViewerMountProps {
-  modelPath: string;
-  className?: string;
-}
 
 export function ProductViewerMount({
   modelPath,
+  posterSrc,
   className,
+  onSnapshot,
 }: ProductViewerMountProps) {
+  const [ready, setReady] = useState(false);
+
   useEffect(() => {
-    // Start downloading the GLB while the Three.js chunk is still loading.
+    setReady(false);
     void fetch(modelPath, { priority: "high" } as RequestInit).catch(() => {});
   }, [modelPath]);
 
-  return <ProductViewer modelPath={modelPath} className={className} />;
+  return (
+    <div className={cn("meshy-studio absolute inset-0 overflow-hidden", className)}>
+      <div className="noise-veil absolute inset-0 z-[2] opacity-[0.12]" aria-hidden />
+      {posterSrc && !ready ? (
+        <Image
+          src={posterSrc}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          className="object-cover"
+          priority
+        />
+      ) : null}
+      <ProductViewer
+        modelPath={modelPath}
+        onReady={() => setReady(true)}
+        onSnapshot={onSnapshot}
+      />
+    </div>
+  );
 }

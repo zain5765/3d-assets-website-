@@ -1,15 +1,15 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-void: #07080a;
-  --color-canvas: #0c0e12;
-  --color-surface: #13161c;
-  --color-elevated: #1a1e27;
+  --color-void: #0e1015;
+  --color-canvas: #161920;
+  --color-surface: #1e232c;
+  --color-elevated: #262c37;
   --color-fog: #eceef2;
   --color-fog-soft: #c4c9d2;
   --color-muted: #8a919d;
-  --color-line: #232833;
-  --color-line-strong: #343b48;
+  --color-line: #2c3340;
+  --color-line-strong: #3d4554;
   --color-bronze: #c8a27d;
   --color-bronze-soft: #d4b48f;
   --color-bronze-deep: #a8845f;
@@ -100,11 +100,11 @@
     background:
       radial-gradient(ellipse 80% 55% at 72% 28%, rgba(200, 162, 125, 0.07), transparent 55%),
       radial-gradient(ellipse 55% 45% at 12% 85%, rgba(70, 90, 120, 0.1), transparent 50%),
-      linear-gradient(180deg, #0c0e12 0%, #090a0d 100%);
+      linear-gradient(180deg, #161920 0%, #12151b 100%);
   }
 
   .surface-card {
-    background: linear-gradient(165deg, #171b23 0%, #12151b 100%);
+    background: linear-gradient(165deg, #222833 0%, #1a1e26 100%);
     border: 1px solid var(--color-line);
   }
 
@@ -115,6 +115,16 @@
     pointer-events: none;
   }
 
+  .meshy-studio {
+    background: radial-gradient(
+      ellipse 82% 72% at 50% 38%,
+      #5c5c64 0%,
+      #323238 34%,
+      #1a1a1f 64%,
+      #121215 100%
+    );
+  }
+
   .page-shell {
     animation: page-enter 520ms var(--ease-out-expo) both;
   }
@@ -122,9 +132,9 @@
   .skeleton {
     background: linear-gradient(
       90deg,
-      #13161c 0%,
-      #1a1e27 45%,
-      #13161c 100%
+      #1e232c 0%,
+      #262c37 45%,
+      #1e232c 100%
     );
     background-size: 200% 100%;
     animation: skeleton-shimmer 1.4s ease-in-out infinite;

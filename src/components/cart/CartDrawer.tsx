@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { useCart } from "@/components/cart/CartProvider";
 import { Button } from "@/components/ui/Button";
 import { formatPrice } from "@/lib/format";
+import { startCheckout } from "@/lib/start-checkout";
 
 export function CartDrawer() {
   const {
@@ -38,35 +39,24 @@ export function CartDrawer() {
     };
   }, [isOpen, closeCart]);
 
-  const startCheckout = async () => {
+  const beginCheckout = async () => {
     setCheckoutState("loading");
     setCheckoutError(null);
 
-    try {
-      const response = await fetch("/api/checkout", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          items: items.map((item) => ({
-            productId: item.productId,
-            quantity: item.quantity,
-          })),
-        }),
-      });
+    const result = await startCheckout(
+      items.map((item) => ({
+        productId: item.productId,
+        quantity: item.quantity,
+      })),
+    );
 
-      const data = (await response.json()) as { error?: string; url?: string };
-
-      if (!response.ok || !data.url) {
-        setCheckoutState("error");
-        setCheckoutError(data.error ?? "Checkout failed.");
-        return;
-      }
-
-      window.location.href = data.url;
-    } catch {
+    if (result.error || !result.url) {
       setCheckoutState("error");
-      setCheckoutError("Checkout failed. Please try again.");
+      setCheckoutError(result.error ?? "Checkout failed.");
+      return;
     }
+
+    window.location.href = result.url;
   };
 
   return (
@@ -201,7 +191,7 @@ export function CartDrawer() {
                 <Button
                   type="button"
                   className="mt-4 w-full"
-                  onClick={startCheckout}
+                  onClick={beginCheckout}
                   disabled={checkoutState === "loading"}
                 >
                   {checkoutState === "loading" ? "Redirecting…" : "Checkout"}
@@ -212,7 +202,7 @@ export function CartDrawer() {
                   </p>
                 ) : (
                   <p className="mt-3 text-center text-xs text-muted">
-                    Stripe when configured · demo checkout otherwise
+                    Secure checkout via Polar
                   </p>
                 )}
                 <button
